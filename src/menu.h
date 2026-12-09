@@ -4,14 +4,16 @@
 
 #include "juego.h"
 #include "visor.h"
+#include "cinematica.h"
 
 static bool salir;
 static int sel;
 
-#define NOPC 4
-static const char *OPC[NOPC] = { "JUGAR", "VISOR DE MODELOS", "CONTROLES", "SALIR" };
+#define NOPC 5
+static const char *OPC[NOPC] = { "JUGAR", "HISTORIA (CINEMATICA)", "VISOR DE MODELOS", "CONTROLES", "SALIR" };
 static const char *DESC[NOPC] = {
     "Junta las 5 notas y escapa por el norte.",
+    "Mira la historia: el heroe, la linterna y la nota.",
     "Inspecciona al enemigo, al personaje y los objetos en 3D.",
     "Consulta las teclas.",
     "Cerrar el juego.",
@@ -33,8 +35,9 @@ static Estado MenuActualizar(void) {
     if (!activar) return MENU;
     switch (sel) {
         case 0: JuegoNuevo(1); return JUEGO;
-        case 1: VisorElegir(0); return VISOR;
-        case 2: return CONTROLES;
+        case 1: CineReiniciar(); return CINEMATICA;
+        case 2: VisorElegir(0); return VISOR;
+        case 3: return CONTROLES;
         default: salir = true; return MENU;
     }
 }

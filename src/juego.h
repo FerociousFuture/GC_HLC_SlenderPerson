@@ -1,3 +1,4 @@
+// juego.h - Partida: nivel, jugador, enemigo, mundo y HUD
 #ifndef JUEGO_H
 #define JUEGO_H
 
@@ -97,7 +98,7 @@ static int ElegirExpresion(float dist) {
     return EXP_NEUTRO;
 }
 
-// Mover al enemigo y calcular el daño que te hace. Regresa el daño por segundo
+// Mover al enemigo y calcular el dano que te hace. Regresa el dano por segundo
 static float EnemigoActualizar(float dt, float *dist) {
     float dano = 0;
     *dist = 99;

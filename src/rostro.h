@@ -6,6 +6,7 @@
 
 static Model rostro;
 
+// =====================================================================
 #define MAX_NODOS 500
 #define MAX_TRI 2000
 #define N_EXPR 7
@@ -272,9 +273,13 @@ static void ActualizarExpresion(float dt) {
     }
     if (cambio || peso[EXP_LOCURA] > 0.01f) ActualizarMallaRostro();
 }
-// Carga el rostro. Usa assets/ si existe
+// Carga el rostro desde assets/Rostro/rostro_nodos.txt
 static Model RostroCargar(void) {
-    return CargarRostro(FileExists("assets/rostro_nodos.txt") ? "assets/rostro_nodos.txt" : "rostro_nodos.txt");
+    static const char *ext[] = { ".txt" };
+    const char *ruta = BuscarAsset("Rostro/rostro_nodos", ext, 1);
+    if (!ruta) { TraceLog(LOG_WARNING, "ROSTRO: no se encontro assets/Rostro/rostro_nodos.txt"); return CargarRostro(""); }
+    TraceLog(LOG_INFO, "ROSTRO: %s", ruta);
+    return CargarRostro(ruta);
 }
 
 #endif

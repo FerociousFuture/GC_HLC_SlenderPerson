@@ -1,0 +1,34 @@
+SONIDOS DEL JUEGO
+=================
+Pon tus archivos en estas carpetas con EXACTAMENTE estos nombres.
+Formatos: .ogg  .wav  .mp3  .flac  (cualquiera sirve)
+Si falta un archivo, ese sonido no suena y el juego sigue normal.
+
+assets/audio/musica/
+  menu            Musica del menu, controles y visor (se repite)
+  bosque          Ambiente del bosque durante la partida (se repite)
+  persecucion     Se suma al ambiente cuando el enemigo te persigue (se repite)
+  victoria        Al escapar (suena una vez)
+  derrota         Cuando te atrapa (suena una vez)
+
+assets/audio/sfx/
+  pasos           Paso al caminar
+  correr          Paso al correr
+  nota            Al recoger una nota
+  linterna        Al prender o apagar la linterna
+  susto           Cuando el enemigo aparece o empieza a perseguirte
+  menu_mover      Al cambiar de opcion en el menu
+  menu_aceptar    Al elegir una opcion
+  pausa           Al pausar y reanudar
+  estatica        Mientras miras al enemigo (se repite)
+  latido          Con poca vida, mas fuerte mientras menos vida (se repite)
+
+VARIANTES (opcional, para que no suene siempre igual)
+  En la carpeta sfx puedes agregar pasos_2, pasos_3, correr_2, nota_2, etc.
+  El juego elige una al azar. Maximo 3 por sonido (nombre, nombre_2, nombre_3).
+
+TECLAS
+  F8  silenciar / activar todo el audio
+
+VOLUMEN
+  En src/audio.h cambia volMusica y volSfx (0 a 1).

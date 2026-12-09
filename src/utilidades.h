@@ -12,9 +12,9 @@
 
 #define TAM(a) ((int)(sizeof(a) / sizeof((a)[0])))
 
-typedef enum { MENU, JUEGO, PAUSA, VICTORIA, DERROTA, VISOR, CONTROLES } Estado;
+typedef enum { MENU, JUEGO, PAUSA, VICTORIA, DERROTA, VISOR, CONTROLES, CINEMATICA } Estado;
 
-// ---------- Matematicas hijo ----------
+// ---------- Matematicas ----------
 
 // Numero al azar entre -r y r
 static float Azar(float r) { return GetRandomValue(-1000, 1000) / 1000.0f * r; }
@@ -94,6 +94,23 @@ static bool Boton(Rectangle r, const char *t, int tam, bool activo, bool izquier
         DrawText(t, (int)r.x + (activo ? 38 : 24), y, tam, c);
     } else DrawText(t, (int)(r.x + (r.width - MeasureText(t, tam)) / 2), y, tam, c);
     return encima;
+}
+
+// ---------- Archivos en assets ----------
+
+// Busca assets/<nombre><extension> junto al programa o un nivel arriba. Regresa NULL si no existe
+static const char *BuscarAsset(const char *nombre, const char **ext, int n) {
+    static char ruta[1024];
+    char dirApp[512], dirApp2[512];
+    snprintf(dirApp, sizeof dirApp, "%sassets/", GetApplicationDirectory());
+    snprintf(dirApp2, sizeof dirApp2, "%s../assets/", GetApplicationDirectory());
+    const char *base[] = { "assets/", "../assets/", dirApp, dirApp2 };
+    for (int b = 0; b < 4; b++)
+        for (int e = 0; e < n; e++) {
+            snprintf(ruta, sizeof ruta, "%s%s%s", base[b], nombre, ext[e]);
+            if (FileExists(ruta)) return ruta;
+        }
+    return NULL;
 }
 
 // ---------- Texturas ----------
