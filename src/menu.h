@@ -1,4 +1,4 @@
-// menu.h - Menu principal y pantalla de controles
+// menu principal y pantalla de controles
 #ifndef MENU_H
 #define MENU_H
 
@@ -46,7 +46,7 @@ static Estado ControlesActualizar(void) {
     return (IsKeyPressed(KEY_ESCAPE) || IsKeyPressed(KEY_ENTER)) ? MENU : CONTROLES;
 }
 
-// Fondo: el rostro cambia de expresion y la camara se balancea
+// fondo: el rostro cambia de expresion y la camara se balancea
 static void MenuPreparar(Vista *v) {
     enemigo = Vector3Zero();
     giro = sinf((float)GetTime() * 0.7f) * 20;
@@ -64,24 +64,24 @@ static void MenuUI(void) {
     int W = GetScreenWidth(), H = GetScreenHeight();
     DrawRectangleGradientH(0, 0, 780, H, Fade(BLACK, 0.9f), Fade(BLACK, 0.0f));
     float parpadeo = (GetRandomValue(0, 100) < 3) ? 0.4f : 1.0f;
-    DrawText("SLENDER", 70, 90, 96, Fade(RED, parpadeo));
-    DrawText("PERSON", 74, 190, 54, Fade(RAYWHITE, 0.85f));
+    Txt("SLENDER", 70, 90, 96, Fade(RED, parpadeo));
+    Txt("PERSON", 74, 190, 54, Fade(RAYWHITE, 0.85f));
     DrawRectangle(74, 260, 300, 3, Fade(RED, 0.8f));
     for (int i = 0; i < NOPC; i++) Boton(RectBoton(i), OPC[i], 24, i == sel, true);
-    DrawText(DESC[sel], 74, 630, 18, GRAY);
-    DrawText("Flechas / W S + ENTER, o usa el mouse", 74, H - 40, 16, DARKGRAY);
-    DrawText("Proyecto Final GC", W - 170, H - 40, 16, DARKGRAY);
+    Txt(DESC[sel], 74, 630, 18, GRAY);
+    Txt("Flechas / W S + ENTER, o usa el mouse", 74, H - 40, 16, DARKGRAY);
+    Txt("Proyecto Final GC", W - 170, H - 40, 16, DARKGRAY);
 }
 
 static void ControlesUI(void) {
-    static const char *tecla[] = { "W A S D", "MOUSE", "SHIFT", "E", "F", "L", "P", "ESC (pausa)" };
-    static const char *accion[] = { "Moverse", "Mirar", "Correr (gasta energia)", "Recoger nota", "Linterna", "Dia / noche", "Pausar / continuar", "Volver al menu" };
+    static const char *tecla[] = { "W A S D", "MOUSE", "SHIFT", "E", "F", "L", "P", "I", "ESC (pausa)" };
+    static const char *accion[] = { "Moverse", "Mirar", "Correr (gasta energia)", "Recoger nota", "Linterna", "Dia / noche", "Pausar / continuar", "Inventario", "Volver al menu" };
     int W = GetScreenWidth(), H = GetScreenHeight();
     DrawRectangle(0, 0, W, H, Fade(BLACK, 0.75f));
     Texto("CONTROLES", 60, 60, RED);
     for (int i = 0; i < TAM(tecla); i++) {
-        DrawText(tecla[i], W / 2 - 300, 170 + i * 50, 28, GOLD);
-        DrawText(accion[i], W / 2 - 60, 170 + i * 50, 28, RAYWHITE);
+        Txt(tecla[i], W / 2 - 300, 170 + i * 50, 28, GOLD);
+        Txt(accion[i], W / 2 - 60, 170 + i * 50, 28, RAYWHITE);
     }
     Texto("ENTER / ESC: volver", H - 60, 22, GRAY);
 }

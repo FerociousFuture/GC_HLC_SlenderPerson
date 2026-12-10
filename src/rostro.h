@@ -1,4 +1,5 @@
-// rostro.h - Rostro del enemigo: nodos -> Delaunay -> malla con 7 expresiones
+// rostro del enemigo: nodos a Delaunay a malla con 7 expresiones
+// Matematicas hijo :blueHead: :fire:
 #ifndef ROSTRO_H
 #define ROSTRO_H
 
@@ -15,20 +16,20 @@ enum { EXP_NEUTRO, EXP_FELIZ, EXP_ENOJADO, EXP_TRISTE, EXP_LOCURA, EXP_MALICIA, 
 static const char *nombreExpr[N_EXPR] = { "Neutro", "Feliz", "Enojado", "Triste", "Locura", "Malicia", "Sorpresa" };
 
 typedef struct { int v[3]; } Triangulo;
-// Mueve los nodos cercanos a un nodo ancla (modo 0: todos, 1: mandibula, 2: el resto)
+// mueve los nodos cercanos a un nodo ancla (modo 0: todos, 1: mandibula, 2: el resto)
 typedef struct { int nodo, modo; float out, up, fwd, radio; } Influencia;
 
-static Vector3 base[MAX_NODOS];               // reposo
-static Vector3 actual[MAX_NODOS];             // con expresion
-static Vector3 normalV[MAX_NODOS];            // normales
+static Vector3 base[MAX_NODOS];   // reposo
+static Vector3 actual[MAX_NODOS];   // con expresion
+static Vector3 normalV[MAX_NODOS];   // normales
 static Vector2 uvNodo[MAX_NODOS];
-static Vector3 desp[N_EXPR][MAX_NODOS];       // movimiento de cada expresion
+static Vector3 desp[N_EXPR][MAX_NODOS];   // movimiento de cada expresion
 static Triangulo malla[MAX_TRI];
 static int totalNodos, totalTri;
 static char esMandibula[MAX_NODOS], esOjo[MAX_NODOS];
-static float peso[N_EXPR];                    // peso de cada expresion
+static float peso[N_EXPR];   // peso de cada expresion
 static int exprObjetivo = EXP_NEUTRO;
-static bool caraLista;                        // false si se uso la esfera
+static bool caraLista;   // false si se uso la esfera
 
 static const int LAB_SUP_EXT[] = {61,185,40,39,37,0,267,269,270,409,291};
 static const int LAB_INF_EXT[] = {146,91,181,84,17,314,405,321,375};
@@ -44,7 +45,7 @@ static const Influencia INF_LOCURA[]   = {{105,0,0.00f,0.16f,0.00f,0.30f}, {334,
 static const Influencia INF_MALICIA[]  = {{ 61,0,0.10f,0.14f,0.00f,0.40f}, {334,0,0.00f,0.08f,0.00f,0.30f}, {107,0,-0.02f,-0.08f,0.02f,0.30f}, { 17,1,0.00f,-0.03f,0.00f,0.25f}};
 static const Influencia INF_SORPRESA[] = {{105,0,0.00f,0.14f,0.00f,0.30f}, {334,0,0.00f,0.14f,0.00f,0.30f}, { 17,1,0.00f,-0.28f,0.00f,0.45f}, {152,1,0.00f,-0.26f,0.00f,0.50f}};
 
-// Lee los puntos x y z, los centra y los escala a 2 de alto
+// lee los puntos x y z, los centra y los escala a 2 de alto
 static void CargarNodos(const char *archivo) {
     static float rx[MAX_NODOS], ry[MAX_NODOS], rz[MAX_NODOS];
     FILE *f = fopen(archivo, "r");
@@ -67,12 +68,12 @@ static void CargarNodos(const char *archivo) {
     float s = 2.0f / (maxy - miny);
     float cx = 0.5f * (minx + maxx), cy = 0.5f * (miny + maxy), cz = 0.5f * (minz + maxz);
     for (int i = 0; i < n; i++) {
-        base[i] = (Vector3){ -(rx[i] - cx) * s, (ry[i] - cy) * s, -(rz[i] - cz) * s };  // nariz al frente
+        base[i] = (Vector3){ -(rx[i] - cx) * s, (ry[i] - cy) * s, -(rz[i] - cz) * s };   // nariz al frente
         uvNodo[i] = (Vector2){ (rx[i] - minx) / (maxx - minx), (ry[i] - miny) / (maxy - miny) };
     }
 }
 
-// Marca ojos y mandibula
+// marca ojos y mandibula
 static void ClasificarRegiones(void) {
     memset(esMandibula, 0, sizeof(esMandibula));
     memset(esOjo, 0, sizeof(esOjo));
@@ -87,7 +88,7 @@ static void ClasificarRegiones(void) {
     esMandibula[78] = esMandibula[308] = 0;
 }
 
-// Mueve cada nodo cercano al ancla, mas suave hacia el borde
+// mueve cada nodo cercano al ancla, mas suave hacia el borde
 static void Acumular(const Influencia *inf, int n, Vector3 *dest) {
     for (int k = 0; k < n; k++) {
         int a = inf[k].nodo;
@@ -110,7 +111,7 @@ static void Acumular(const Influencia *inf, int n, Vector3 *dest) {
 
 static void ConstruirExpresiones(void) {
     memset(desp, 0, sizeof(desp));
-    if (totalNodos < 468) return;  // las tablas usan una malla de 468 puntos
+    if (totalNodos < 468) return;   // las tablas usan una malla de 468 puntos
     Acumular(INF_FELIZ, TAM(INF_FELIZ), desp[EXP_FELIZ]);
     Acumular(INF_ENOJADO, TAM(INF_ENOJADO), desp[EXP_ENOJADO]);
     Acumular(INF_TRISTE, TAM(INF_TRISTE), desp[EXP_TRISTE]);
@@ -121,7 +122,7 @@ static void ConstruirExpresiones(void) {
 
 static double dpx[MAX_NODOS + 3], dpy[MAX_NODOS + 3];
 
-// El punto esta dentro del circulo del triangulo?
+// el punto esta dentro del circulo del triangulo?
 static int EnCircuncirculo(int p, const Triangulo *t) {
     double x1 = dpx[t->v[0]], y1 = dpy[t->v[0]];
     double x2 = dpx[t->v[1]], y2 = dpy[t->v[1]];
@@ -136,7 +137,7 @@ static int EnCircuncirculo(int p, const Triangulo *t) {
     return d2 <= r2 * (1.0 + 1e-10);
 }
 
-// Triangulacion de Delaunay (Bowyer-Watson) en XY. Z es el relieve
+// triangulacion de Delaunay (Bowyer-Watson) en XY, Z es el relieve
 static void Triangular(void) {
     static int malos[MAX_TRI];
     static char esMalo[MAX_TRI];
@@ -157,7 +158,7 @@ static void Triangular(void) {
         for (int j = 0; j < totalTri; j++)
             if (EnCircuncirculo(i, &malla[j])) { malos[nm++] = j; esMalo[j] = 1; }
 
-        // Aristas del borde del hueco
+        // aristas del borde del hueco
         for (int j = 0; j < nm; j++) {
             const Triangulo *t = &malla[malos[j]];
             int e[3][2] = { { t->v[0], t->v[1] }, { t->v[1], t->v[2] }, { t->v[2], t->v[0] } };
@@ -180,7 +181,7 @@ static void Triangular(void) {
         totalTri = nt;
     }
 
-    // Quita el super triangulo y ordena las caras hacia el frente
+    // quita el super triangulo y ordena las caras hacia el frente
     int nf = 0;
     for (int i = 0; i < totalTri; i++) {
         Triangulo t = malla[i];
@@ -193,14 +194,14 @@ static void Triangular(void) {
     totalTri = nf;
 }
 
-// Aplica las expresiones, calcula normales y llena la malla
+// aplica las expresiones, calcula normales y llena la malla
 static void CalcularCara(Mesh *m) {
     double tt = GetTime();
     for (int i = 0; i < totalNodos; i++) {
         Vector3 p = base[i];
         for (int e = 1; e < N_EXPR; e++)
             if (peso[e] > 0.0005f) p = Vector3Add(p, Vector3Scale(desp[e][i], peso[e]));
-        if (peso[EXP_LOCURA] > 0.01f && esOjo[i]) {  // ojos temblando
+        if (peso[EXP_LOCURA] > 0.01f && esOjo[i]) {   // ojos temblando
             float amp = 0.008f * peso[EXP_LOCURA];
             p.x += sinf((float)(tt * 45.0) + i * 1.7f) * amp;
             p.y += cosf((float)(tt * 52.0) + i * 2.3f) * amp;
@@ -231,7 +232,7 @@ static unsigned char Cl(int v) { return (unsigned char)(v < 0 ? 0 : v > 255 ? 25
 
 static Model CargarRostro(const char *archivo) {
     CargarNodos(archivo);
-    if (totalNodos < 3) return LoadModelFromMesh(GenMeshSphere(0.9f, 8, 10));  // esfera de respaldo
+    if (totalNodos < 3) return LoadModelFromMesh(GenMeshSphere(0.9f, 8, 10));   // esfera de respaldo
     ClasificarRegiones();
     ConstruirExpresiones();
     Triangular();
@@ -249,7 +250,7 @@ static Model CargarRostro(const char *archivo) {
         m.texcoords[i * 2 + 1] = 1.0f - uvNodo[id].y;
     }
     CalcularCara(&m);
-    UploadMesh(&m, true);  // dinamica
+    UploadMesh(&m, true);   // dinamica
     caraLista = true;
     return LoadModelFromMesh(m);
 }
@@ -262,7 +263,7 @@ static void ActualizarMallaRostro(void) {
     UpdateMeshBuffer(*m, 2, m->normals, m->vertexCount * 3 * (int)sizeof(float), 0);
 }
 
-// Morphing: cada peso se acerca a 1 (expresion elegida) o a 0
+// morphing: cada peso se acerca a 1 (expresion elegida) o a 0
 static void ActualizarExpresion(float dt) {
     bool cambio = false;
     float k = 1.0f - expf(-7.7f * dt);
@@ -273,7 +274,7 @@ static void ActualizarExpresion(float dt) {
     }
     if (cambio || peso[EXP_LOCURA] > 0.01f) ActualizarMallaRostro();
 }
-// Carga el rostro desde assets/Rostro/rostro_nodos.txt
+// carga el rostro desde assets/Rostro/rostro_nodos.txt
 static Model RostroCargar(void) {
     static const char *ext[] = { ".txt" };
     const char *ruta = BuscarAsset("Rostro/rostro_nodos", ext, 1);

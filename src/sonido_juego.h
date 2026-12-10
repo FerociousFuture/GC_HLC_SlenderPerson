@@ -1,5 +1,5 @@
-// sonido_juego.h - Decide que suena segun lo que pasa en el juego y en la cinematica
-// Solo observa las variables del juego, asi los demas archivos no cambian.
+// decide que suena segun lo que pasa en el juego y en la cinematica
+// solo observa las variables del juego, asi los demas archivos no cambian
 #ifndef SONIDO_JUEGO_H
 #define SONIDO_JUEGO_H
 
@@ -22,11 +22,11 @@ static void SonidoJuego(Estado e, float dt) {
         totalAntes = total; lintAntes = linterna;
     }
 
-    // ---- Musica y sonidos largos ----
+    // musica y sonidos largos
     float v[CAPA_N] = { 0 };
     if (e == MENU || e == CONTROLES || e == VISOR) v[CAPA_MENU] = 1;
     if (enJuego) {
-        float base = jugando ? 1.0f : 0.25f;                         // bajito en pausa
+        float base = jugando ? 1.0f : 0.25f;   // bajito en pausa
         v[CAPA_BOSQUE] = base;
         v[CAPA_PERSECUCION] = modoEnemigo == E_PERSIGUE ? base : 0;
         v[CAPA_ESTATICA] = jugando && vistoAhora ? 0.8f : 0;
@@ -35,11 +35,11 @@ static void SonidoJuego(Estado e, float dt) {
         float base = cn.pausa ? 0.25f : 1.0f;
         v[CAPA_BOSQUE] = base;
         v[CAPA_PERSECUCION] = (cn.t >= 20 && cn.t < 50) ? base : 0;   // durante la persecucion
-        v[CAPA_ESTATICA] = cn.visE ? 0.5f * base : 0;                 // mientras se ve a Slender
+        v[CAPA_ESTATICA] = cn.visE ? 0.5f * base : 0;   // mientras se ve a Slender
     }
     for (int i = 0; i < CAPA_N; i++) CapaMeta(i, v[i]);
 
-    // ---- Efectos del menu ----
+    // efectos del menu
     if (entra) {
         if (eAntes == MENU || eAntes == CONTROLES) Sonar(SFX_MENU_ACEPTAR);
         eAntes = e;
@@ -47,20 +47,20 @@ static void SonidoJuego(Estado e, float dt) {
     if (e == MENU && sel != selAntes) Sonar(SFX_MENU_MOVER);
     selAntes = sel;
 
-    // ---- Efectos de la partida ----
+    // efectos de la partida
     if (jugando) {
         if (total > totalAntes) Sonar(SFX_NOTA);
         if (linterna != lintAntes) Sonar(SFX_LINTERNA);
     }
 
-    // ---- Efectos de la cinematica ----
+    // efectos de la cinematica
     if (cine) {
         if (cn.tiene && !tieneAntes && cn.t >= tAntes && cn.t - tAntes < 0.5f) Sonar(SFX_LINTERNA);   // el heroe toma la linterna
         if (tAntes < 91 && cn.t >= 91 && cn.t - tAntes < 0.5f) Sonar(SFX_NOTA);   // lee la nota
         tieneAntes = cn.tiene; tAntes = cn.t;
     }
 
-    // ---- Pasos: uno por cada cierto recorrido ----
+    // pasos: uno por cada cierto recorrido
     if (jugando || cine) {
         float d = DistPlano(pos, posAntes);
         if (d < 2) recorrido += d;

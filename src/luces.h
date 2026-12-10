@@ -1,4 +1,4 @@
-// luces.h - Shader de iluminacion (3 luces + brillo) y su configuracion
+// shader de iluminacion (3 luces + brillo) y su configuracion
 #ifndef LUCES_H
 #define LUCES_H
 
@@ -39,32 +39,32 @@ static const char *FRAGMENTOS =
     "    float d = length(l);\n"
     "    l /= d;\n"
     "    float br = max(brillo, 1.0);\n"
-    "    // Luz 1: luna o sol\n"
+    "    // luz 1: luna o sol\n"
     "    vec3 L1 = normalize(vec3(0.3, 1.0, 0.2));\n"
     "    float arriba = max(dot(n, L1), 0.0);\n"
     "    vec3 luz = sol == 1 ? vec3(0.3) + vec3(1.0, 1.0, 0.9) * arriba\n"
     "                        : vec3(0.10, 0.12, 0.20) + vec3(0.10, 0.13, 0.24) * arriba;\n"
     "    vec3 esp = (sol == 1 ? 0.8 : 0.2) * vec3(0.8, 0.85, 1.0) * pow(max(dot(n, normalize(L1 + l)), 0.0), br);\n"
     "    luz += ambiente * vec3(0.10, 0.12, 0.20);   // luz extra de la cinematica\n"
-    "    // Luz 2: linterna\n"
+    "    // luz 2: linterna\n"
     "    float cono = smoothstep(0.92, 0.975, dot(-l, viewDir));\n"
     "    float atenua = 1.0 / (1.0 + 0.005 * d + 0.006 * d * d);\n"
     "    vec3 foco = float(linterna) * 1.9 * cono * atenua * vec3(1.0, 0.95, 0.82);\n"
     "    luz += foco * max(dot(n, l), 0.0);\n"
     "    esp += foco * pow(max(dot(n, l), 0.0), br);\n"
-    "    // Luz 3: luz azul del rostro\n"
+    "    // luz 3: luz azul del rostro\n"
     "    vec3 a = azulPos - pos;\n"
     "    float da = max(length(a), 0.001);\n"
     "    vec3 az = vec3(0.2, 0.3, 0.8) * 2.5 / (1.0 + 0.2 * da + 0.5 * da * da);\n"
     "    luz += az * max(dot(n, a / da), 0.0);\n"
     "    esp += az * pow(max(dot(n, normalize(a / da + l)), 0.0), br);\n"
-    "    // Color final. Hay niebla de noche\n"
+    "    // color final, hay niebla de noche\n"
     "    vec3 base = texture(texture0, uv).rgb * colDiffuse.rgb * luz + espec * esp;\n"
     "    float niebla = sol == 1 ? 1.0 : exp(-d * d * 0.0016);\n"
     "    color = vec4(mix(vec3(0.02, 0.03, 0.06), base, niebla), 1.0);\n"
     "}\n";
 
-// Materiales: brillo especular y dureza del brillo
+// materiales: brillo especular y dureza del brillo
 #define MAT_ENTORNO 0.05f, 8.0f
 #define MAT_HEROE 0.2f, 24.0f
 #define MAT_PIEL 0.35f, 40.0f
@@ -81,13 +81,13 @@ static void LucesCargar(void) {
     locBrillo = GetShaderLocation(luz, "brillo");
 }
 
-// Brillo del siguiente grupo de objetos
+// brillo del siguiente grupo de objetos
 static void Brillo(float espec, float dureza) {
     SetShaderValue(luz, locEsp, &espec, SHADER_UNIFORM_FLOAT);
     SetShaderValue(luz, locBrillo, &dureza, SHADER_UNIFORM_FLOAT);
 }
 
-// Datos de luz de un cuadro
+// datos de luz de un cuadro
 typedef struct {
     Vector3 pos, dir, azul;   // origen de la linterna, hacia donde apunta, luz azul
     bool linterna, sol;
@@ -104,10 +104,10 @@ static void LucesAplicar(Luces l) {
     SetShaderValue(luz, locAmb, &l.ambiente, SHADER_UNIFORM_FLOAT);
 }
 
-// Lo que cada pantalla prepara antes de dibujar
+// lo que cada pantalla prepara antes de dibujar
 typedef struct { Camera3D cam; Luces luces; Color fondo; bool orto; } Vista;
 
-// Color de fondo del cielo
+// color de fondo del cielo
 static Color Fondo(bool dia) { return dia ? (Color){ 51, 102, 153, 255 } : (Color){ 5, 8, 15, 255 }; }
 
 #endif

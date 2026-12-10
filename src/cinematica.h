@@ -1,6 +1,6 @@
-// cinematica.h - Cinematica "La nota"
-// El heroe camina por el bosque perseguido por Slender, encuentra la linterna,
-// mira alrededor y lee una nota: hay que juntar las notas para abrir la puerta.
+// cinematica (108 segundos)
+// el heroe camina por el bosque perseguido por SlenderPerson, encuentra la linterna,
+// mira alrededor y lee una nota
 #ifndef CINEMATICA_H
 #define CINEMATICA_H
 
@@ -12,9 +12,9 @@
 enum { CINE_SIGUE, CINE_SALIR, CINE_JUGAR };
 enum { TOMA_FIJA, TOMA_ORBITA, TOMA_SIGUE, TOMA_PRIMER, TOMA_SUBJ };
 
-// Una toma de camara. p y q son los parametros al inicio (0) y al final (1)
+// una toma de camara, p y q son los parametros al inicio (0) y al final (1)
 typedef struct Toma {
-    int tipo, sujeto;               // sujeto: 0 heroe, 1 enemigo
+    int tipo, sujeto;   // sujeto: 0 heroe, 1 enemigo
     float t0, t1, fov0, fov1;
     Vector3 p0, p1, q0, q1;
     struct Toma *sig;
@@ -23,27 +23,27 @@ typedef struct Toma {
 typedef struct { const char *titulo; float t0, t1; Toma *tomas; NodoDlg *dialogo; } Escena;
 
 static Escena escenas[5];
-static Cola cola;                   // escenas pendientes
-static Pila pila;                   // escenas ya vistas
-static NodoDlg *historia;           // arbol de dialogos
+static Cola cola;   // escenas pendientes
+static Pila pila;   // escenas ya vistas
+static NodoDlg *historia;   // arbol de dialogos
 static Pista pS, pGap, pCabeza, pGiro, pAgacha, pExpr;
 static ListaV3 bosque;
 static Grafo grafo;
 static Ruta ruta;
-static float s7;                    // distancia donde esta la linterna
+static float s7;   // distancia donde esta la linterna
 static Vector3 arbolNota;
 
-// Estado actual de la cinematica
+// estado actual de la cinematica
 static struct {
     float t, s, vel, rumbo, cabeza, agacha, giroE;
     bool pausa, fin, ortho, visE, tiene;
-    int vista, expr;                // vista: 0 normal, 1 cenital, 2 lateral
+    int vista, expr;   // vista: 0 normal, 1 cenital, 2 lateral
     Escena *esc;
     Vector3 hero, enemigo, lint, nota;
     float dist;
 } cn;
 
-// ---------- Construccion de la historia ----------
+// construccion de la historia
 
 static void CineGrafo(void) {
     static const float P[10][2] = { {-30,30},{-20,22},{-12,24},{-12,12},{-2,8},{6,14},{4,0},{12,-8},{18,-16},{22,-4} };
@@ -58,7 +58,7 @@ static void CineGrafo(void) {
     cn.nota = Vector3Add(RutaPos(&ruta, ruta.largo), Vector3Scale(Lado(fin), 1.6f));
 }
 
-// Arboles al azar lejos de la ruta (siempre los mismos)
+// arboles al azar lejos de la ruta (siempre los mismos)
 static void CineBosque(void) {
     unsigned int semilla = 12345;
     for (int i = 0; i < 260; i++) {
@@ -71,7 +71,7 @@ static void CineBosque(void) {
     }
 }
 
-// Valores que cambian con el tiempo (keyframes)
+// valores que cambian con el tiempo (keyframes)
 static void CinePistas(void) {
     float L = ruta.largo;
     float s[][2] = { {0,0}, {20,0.18f*L}, {50,0.80f*L}, {55,s7}, {81,s7}, {91,L}, {CINE_DUR+5,L} };
@@ -101,7 +101,7 @@ static void Linea(int escena, const char *quien, const char *texto, float t0, fl
     DlgHijo(escenas[escena].dialogo, DlgNuevo(quien, texto, t0, t1, c));
 }
 
-// Tomas de camara y dialogos de cada escena
+// tomas de camara y dialogos de cada escena
 static void CineEscenas(void) {
     static const char *titulos[5] = { "EL BOSQUE", "LA PERSECUCION", "LA LINTERNA", "MIRANDO ALREDEDOR", "LA NOTA" };
     static const float inicio[6] = { 0, 20, 50, 70, 90, CINE_DUR };
@@ -111,13 +111,13 @@ static void CineEscenas(void) {
     Escena *e = escenas;
     Vector3 z = V3(0, 0, 0);
 
-    // Escena 1: el heroe entra al bosque
+    // escena 1: el heroe entra al bosque
     TomaNueva(&e[0], TOMA_ORBITA, 0, 0, 9, V3(9,3,200), V3(7,2,140), V3(0,1.2f,0), V3(0,1.2f,0), 70, 70);
     TomaNueva(&e[0], TOMA_SIGUE, 0, 9, 20, V3(1.2f,2,5), V3(1,1.8f,4), V3(0,1.4f,6), V3(0,1.4f,6), 70, 70);
     Linea(0, "Narrador", "Medianoche. Un bosque del que nadie ha vuelto.", 1, 7);
     Linea(0, "Heroe", "Tengo que encontrar la salida antes del amanecer...", 9, 16);
 
-    // Escena 2: Slender lo persigue
+    // escena 2: Slender lo persigue
     TomaNueva(&e[1], TOMA_ORBITA, 0, 20, 27, V3(6,1,130), V3(5,0.9f,120), V3(0,1.3f,0), V3(0,1.3f,0), 70, 65);
     TomaNueva(&e[1], TOMA_PRIMER, 1, 27, 34, V3(2.2f,0.1f,25), V3(1.6f,0.1f,0), z, z, 55, 50);
     TomaNueva(&e[1], TOMA_ORBITA, 0, 34, 41, V3(4,0.4f,110), V3(3.5f,0.5f,150), V3(0,1.2f,0), V3(0,1.2f,0), 75, 75);
@@ -129,7 +129,7 @@ static void CineEscenas(void) {
     Linea(1, "Slender", "Te estaba esperando.", 40, 46);
     Linea(1, "Heroe", "Donde... se fue?", 46, 50);
 
-    // Escena 3: encuentra la linterna
+    // escena 3: encuentra la linterna
     TomaNueva(&e[2], TOMA_SIGUE, 0, 50, 56, V3(0.5f,1.8f,3.5f), V3(0.4f,1.6f,3), V3(0,1,4), V3(0,0.6f,4), 70, 70);
     TomaNueva(&e[2], TOMA_ORBITA, 0, 56, 61, V3(3.2f,0.3f,60), V3(2.4f,0.2f,10), V3(0,0.6f,0), V3(0,0.6f,0), 60, 55);
     TomaNueva(&e[2], TOMA_ORBITA, 0, 61, 70, V3(2.6f,0.6f,150), V3(3.5f,1,200), V3(0,1.1f,0), V3(0,1.1f,0), 65, 65);
@@ -137,7 +137,7 @@ static void CineEscenas(void) {
     Linea(2, "Heroe", "Una linterna... todavia funciona.", 57, 62);
     Linea(2, "Heroe", "Siento que alguien me observa.", 63, 69);
 
-    // Escena 4: mira alrededor
+    // escena 4: mira alrededor
     TomaNueva(&e[3], TOMA_ORBITA, 0, 70, 76, V3(5,0.4f,200), V3(5,0.8f,290), V3(0,1.2f,0), V3(0,1.2f,0), 70, 70);
     TomaNueva(&e[3], TOMA_SUBJ, 0, 76, 84, z, z, z, z, 75, 75);
     TomaNueva(&e[3], TOMA_SIGUE, 0, 84, 90, V3(1.6f,1.6f,3), V3(1.4f,1.7f,2.6f), V3(0,1.2f,5), V3(0,1.2f,5), 70, 70);
@@ -145,7 +145,7 @@ static void CineEscenas(void) {
     Linea(3, "Heroe", "Alli habia algo... ya no esta.", 77, 82);
     Linea(3, "Heroe", "Hay un papel clavado en ese arbol.", 83, 89);
 
-    // Escena 5: la nota
+    // escena 5: la nota
     TomaNueva(&e[4], TOMA_ORBITA, 0, 90, 97, V3(3.5f,0.5f,60), V3(3,0.3f,95), V3(0,1.3f,0), V3(0,1.3f,0), 65, 65);
     TomaNueva(&e[4], TOMA_ORBITA, 0, 97, 102, V3(8,1.2f,150), V3(7,1,140), V3(0,1.6f,0), V3(0,1.6f,0), 65, 60);
     TomaNueva(&e[4], TOMA_PRIMER, 1, 102, CINE_DUR, V3(3.2f,0,10), V3(1.2f,0,0), z, z, 60, 45);
@@ -154,7 +154,7 @@ static void CineEscenas(void) {
     Linea(4, "Slender", "No... las... encontraras.", 105, 108);
 }
 
-// ---------- Control ----------
+// control
 
 static void CineReiniciar(void) {
     VaciarCola(&cola);
@@ -181,7 +181,7 @@ static void CineLiberar(void) {
     VaciarCola(&cola); VaciarPila(&pila);
 }
 
-// Salta a la escena siguiente (+1) o anterior (-1)
+// salta a la escena siguiente (+1) o anterior (-1)
 static void CineSaltar(int dir) {
     if (dir > 0) {
         Escena *sig = ColaSacar(&cola);
@@ -193,19 +193,19 @@ static void CineSaltar(int dir) {
     }
 }
 
-// Parpadeo del enemigo al aparecer y desaparecer
+// parpadeo del enemigo al aparecer y desaparecer
 static bool Parpadeo(float t, float t0, float t1) {
     return (t > t0 + 0.6f && t < t1 - 0.6f) || fmodf(t * 13, 1) < 0.5f;
 }
 
-// Calcula donde esta cada personaje en el tiempo actual
+// calcula donde esta cada personaje en el tiempo actual
 static void CineEstado(void) {
     float t = cn.t, L = ruta.largo;
     cn.s = PistaValor(&pS, t, PISTA_LINEAL);
     cn.vel = (PistaValor(&pS, t + 0.2f, PISTA_LINEAL) - cn.s) / 0.2f;
     cn.hero = RutaPos(&ruta, cn.s);
 
-    // Al final el heroe gira hacia la nota
+    // al final el heroe gira hacia la nota
     float base = RutaRumbo(&ruta, cn.s) + PistaValor(&pGiro, t, PISTA_SUAVE);
     float haciaNota = atan2f(cn.nota.x - cn.hero.x, cn.nota.z - cn.hero.z) * RAD2DEG;
     cn.rumbo = base + DifAngulo(base, haciaNota) * Suave((t - 86) / 4);
@@ -215,7 +215,7 @@ static void CineEstado(void) {
     cn.lint = RutaPos(&ruta, s7 + 0.9f);
     cn.expr = (int)PistaValor(&pExpr, t, PISTA_ESCALON);
 
-    // Enemigo: persigue, y despues aparece quieto en varios puntos
+    // enemigo: persigue, y despues aparece quieto en varios puntos
     float r7 = RutaRumbo(&ruta, s7), rf = RutaRumbo(&ruta, L);
     Vector3 pos = RutaPos(&ruta, cn.s - 15);
     cn.visE = false;
@@ -240,14 +240,14 @@ static void CineEstado(void) {
 static int CineActualizar(float dt) {
     if (IsKeyPressed(KEY_ESCAPE)) return CINE_SALIR;
     if (IsKeyPressed(KEY_ENTER)) return CINE_JUGAR;
-    if (IsKeyPressed(KEY_SPACE)) cn.pausa = !cn.pausa;
+    if (IsKeyPressed(KEY_P)) cn.pausa = !cn.pausa;
     if (IsKeyPressed(KEY_R)) CineReiniciar();
     if (IsKeyPressed(KEY_O)) cn.ortho = !cn.ortho;
     if (IsKeyPressed(KEY_V)) cn.vista = (cn.vista + 1) % 3;
     if (IsKeyPressed(KEY_RIGHT)) CineSaltar(1);
     if (IsKeyPressed(KEY_LEFT)) CineSaltar(-1);
 
-    // El reloj avanza y cambia de escena con la cola
+    // el reloj avanza y cambia de escena con la cola
     if (!cn.pausa && !cn.fin) {
         cn.t += dt;
         if (cn.t >= cn.esc->t1) {
@@ -260,7 +260,7 @@ static int CineActualizar(float dt) {
     return CINE_SIGUE;
 }
 
-// ---------- Camara ----------
+// camara
 
 static void TomaCamara(const Toma *T, float t, Vector3 *pos, Vector3 *obj, float *fov) {
     float e = Suave((t - T->t0) / (T->t1 - T->t0));
@@ -268,26 +268,26 @@ static void TomaCamara(const Toma *T, float t, Vector3 *pos, Vector3 *obj, float
     Vector3 suj = T->sujeto == 1 ? cn.enemigo : cn.hero;
     *fov = Lerp(T->fov0, T->fov1, e);
     switch (T->tipo) {
-    case TOMA_FIJA:                         // camara fija con dolly
+    case TOMA_FIJA:   // camara fija con dolly
         *pos = p; *obj = q;
         break;
-    case TOMA_ORBITA: {                     // gira alrededor del sujeto
+    case TOMA_ORBITA: {   // gira alrededor del sujeto
         Vector3 c = { suj.x, q.y, suj.z };
         *pos = PosOrbita(c, p.x, p.z * DEG2RAD, p.y);
         *obj = c;
     } break;
-    case TOMA_SIGUE: {                      // detras del heroe
+    case TOMA_SIGUE: {   // detras del heroe
         Vector3 f = Adelante(cn.rumbo);
         *pos = Vector3Add(Vector3Add(cn.hero, Vector3Scale(Lado(cn.rumbo), p.x)), Vector3Subtract(V3(0, p.y, 0), Vector3Scale(f, p.z)));
         *obj = Vector3Add(Vector3Add(cn.hero, V3(0, q.y, 0)), Vector3Scale(f, q.z));
     } break;
-    case TOMA_PRIMER: {                     // primer plano del rostro
+    case TOMA_PRIMER: {   // primer plano del rostro
         Vector3 cara = FlotaRostro(cn.enemigo);
         float ang = atan2f(cn.hero.x - cn.enemigo.x, cn.hero.z - cn.enemigo.z) * RAD2DEG + p.z;
         *pos = Vector3Add(Vector3Add(cara, Vector3Scale(Adelante(ang), p.x)), V3(0, p.y, 0));
         *obj = cara;
     } break;
-    default: {                              // ojos del heroe
+    default: {   // ojos del heroe
         float h = cn.rumbo + cn.cabeza;
         *pos = Vector3Add(Vector3Add(cn.hero, V3(0, 1.62f, 0)), Vector3Scale(Adelante(h), 0.15f));
         *obj = Vector3Add(Vector3Add(*pos, Adelante(h)), V3(0, -0.05f, 0));
@@ -295,7 +295,7 @@ static void TomaCamara(const Toma *T, float t, Vector3 *pos, Vector3 *obj, float
     }
 }
 
-// Camara y luces del cuadro actual
+// camara y luces del cuadro actual
 static void CinePreparar(Vista *v) {
     Vector3 pos, obj;
     float fov = 70;
@@ -306,7 +306,7 @@ static void CinePreparar(Vista *v) {
         for (int i = 0; i < 5; i++)
             for (Toma *x = escenas[i].tomas; x; x = x->sig) if (cn.t >= x->t0) { ant = T; T = x; }
         TomaCamara(T, cn.t, &pos, &obj, &fov);
-        float w = Suave((cn.t - T->t0) / 0.6f);      // transicion suave entre tomas
+        float w = Suave((cn.t - T->t0) / 0.6f);   // transicion suave entre tomas
         if (ant && w < 1) {
             Vector3 p0, o0; float f0;
             TomaCamara(ant, ant->t1, &p0, &o0, &f0);
@@ -317,7 +317,7 @@ static void CinePreparar(Vista *v) {
     v->orto = cn.ortho;
     cn.dist = Vector3Distance(pos, obj);
 
-    // Luces: con la linterna sale de la mano del heroe
+    // luces: con la linterna sale de la mano del heroe
     Vector3 azul = cn.visE ? LuzAzul(FlotaRostro(cn.enemigo), pos) : V3(0, -500, 0);
     v->luces = (Luces){ pos, Vector3Normalize(Vector3Subtract(obj, pos)), azul, false, false, cn.tiene ? 1.0f : 1.8f };
     if (cn.tiene) {
@@ -330,7 +330,7 @@ static void CinePreparar(Vista *v) {
     exprObjetivo = cn.expr;
 }
 
-// ---------- Dibujo ----------
+// dibujo
 
 static void CineDibujar3D(void) {
     float t = cn.t;
@@ -341,7 +341,7 @@ static void CineDibujar3D(void) {
     DibujarNota(V3(cn.nota.x, 1.35f, cn.nota.z));
     DrawSphere(V3(cn.hero.x + 40, 45, cn.hero.z - 80), 4, (Color){ 220, 225, 240, 255 });
 
-    // Linterna tirada en el suelo
+    // linterna tirada en el suelo
     if (!cn.tiene) {
         Vector3 a = V3(cn.lint.x, 0.05f, cn.lint.z), b = Vector3Add(a, Vector3Scale(Adelante(40), 0.32f));
         DrawCylinderEx(a, b, 0.035f, 0.05f, 12, (Color){ 55, 55, 62, 255 });
@@ -353,7 +353,7 @@ static void CineDibujar3D(void) {
     if (cn.visE) DibujarRostro(FlotaRostro(cn.enemigo), cn.giroE, 0.8f);
 }
 
-// Texto de la nota que lee el heroe
+// texto de la nota que lee el heroe
 static void NotaPapel(float alpha) {
     static const char *lineas[] = { "PARA ESCAPAR DE EL", "TIENES QUE ENCONTRAR", "LAS 5 NOTAS.", "SOLO ASI SE ABRIRA", "LA PUERTA." };
     int W = GetScreenWidth(), H = GetScreenHeight();
@@ -361,12 +361,12 @@ static void NotaPapel(float alpha) {
     DrawRectangleRec(r, Fade((Color){ 235, 225, 180, 255 }, alpha));
     DrawRectangleLinesEx(r, 4, Fade((Color){ 120, 90, 50, 255 }, alpha));
     for (int i = 0; i < TAM(lineas); i++) {
-        int w = MeasureText(lineas[i], 32);
-        DrawText(lineas[i], W / 2 - w / 2, (int)r.y + 40 + i * 55, 32, Fade((Color){ 90, 20, 20, 255 }, alpha));
+        int w = MideTxt(lineas[i], 32);
+        Txt(lineas[i], W / 2 - w / 2, (int)r.y + 40 + i * 55, 32, Fade((Color){ 90, 20, 20, 255 }, alpha));
     }
 }
 
-// Subtitulos y menus en proyeccion ortografica (rlOrtho)
+// subtitulos y menus en proyeccion ortografica (rlOrtho)
 static void CineUI(void) {
     int W = GetScreenWidth(), H = GetScreenHeight();
     rlDrawRenderBatchActive();
@@ -378,33 +378,33 @@ static void CineUI(void) {
     rlLoadIdentity();
 
     float t = cn.t;
-    DrawRectangle(0, 0, W, 64, BLACK);              // barras de cine
+    DrawRectangle(0, 0, W, 64, BLACK);   // barras de cine
     DrawRectangle(0, H - 64, W, 64, BLACK);
 
-    // Titulo de escena
+    // titulo de escena
     int num = (int)(cn.esc - escenas) + 1;
     float aparece = Clamp(3.5f - (t - cn.esc->t0), 0, 1);
-    if (aparece > 0) DrawText(TextFormat("ESCENA %d  -  %s", num, cn.esc->titulo), 40, 84, 26, Fade(RAYWHITE, aparece));
+    if (aparece > 0) Txt(TextFormat("ESCENA %d  -  %s", num, cn.esc->titulo), 40, 84, 26, Fade(RAYWHITE, aparece));
 
-    // Dialogo activo (recorre los hijos de la escena en el arbol)
+    // dialogo activo (recorre los hijos de la escena en el arbol)
     for (NodoDlg *n = cn.esc->dialogo->hijo; n; n = n->sig) {
         if (t < n->t0 || t >= n->t1) continue;
         if (!strcmp(n->quien, "Nota")) { NotaPapel(Clamp((t - n->t0) * 2, 0, 1)); continue; }
         int letras = (int)((t - n->t0) * 30), y = H - 64 - 85;
         Texto(n->quien, y, 20, n->color);
-        DrawText(TextSubtext(n->texto, 0, letras), (W - MeasureText(n->texto, 28)) / 2, y + 30, 28, RAYWHITE);
+        Txt(TextSubtext(n->texto, 0, letras), (W - MideTxt(n->texto, 28)) / 2, y + 30, 28, RAYWHITE);
     }
 
-    // Progreso y controles
+    // progreso y controles
     DrawRectangle(40, H - 24, W - 80, 4, Fade(GRAY, 0.5f));
     DrawRectangle(40, H - 24, (int)((W - 80) * t / CINE_DUR), 4, RED);
-    DrawText(TextFormat("%d:%02d / %d:%02d", (int)t / 60, (int)t % 60, (int)CINE_DUR / 60, (int)CINE_DUR % 60), W - 150, H - 50, 16, LIGHTGRAY);
-    DrawText("ESPACIO pausa | R reiniciar | <- -> escena | O ortografica | V vista | ENTER jugar | ESC menu", 40, H - 50, 16, GRAY);
-    if (cn.pausa) DrawText("PAUSA", W - 110, 80, 26, GOLD);
-    if (cn.ortho) DrawText("ORTOGRAFICA", W - 200, 110, 20, SKYBLUE);
-    if (cn.vista) DrawText(cn.vista == 1 ? "VISTA CENITAL" : "VISTA LATERAL", W - 200, 136, 20, SKYBLUE);
+    Txt(TextFormat("%d:%02d / %d:%02d", (int)t / 60, (int)t % 60, (int)CINE_DUR / 60, (int)CINE_DUR % 60), W - 150, H - 50, 16, LIGHTGRAY);
+    Txt("P pausa | R reiniciar | <- -> escena | O ortografica | V vista | ENTER jugar | ESC menu", 40, H - 50, 16, GRAY);
+    if (cn.pausa) Txt("PAUSA", W - 110, 80, 26, GOLD);
+    if (cn.ortho) Txt("ORTOGRAFICA", W - 200, 110, 20, SKYBLUE);
+    if (cn.vista) Txt(cn.vista == 1 ? "VISTA CENITAL" : "VISTA LATERAL", W - 200, 136, 20, SKYBLUE);
 
-    // Entrada y salida en negro
+    // entrada y salida en negro
     float negro = fmaxf(1 - t / 1.5f, (t - (CINE_DUR - 2)) / 2);
     if (negro > 0) DrawRectangle(0, 0, W, H, Fade(BLACK, Clamp(negro, 0, 1)));
     if (cn.fin) {

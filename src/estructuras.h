@@ -1,10 +1,10 @@
-// estructuras.h - Estructuras de datos: cola, pila, listas, arbol y grafo
+// estructuras de datos: cola, pila, listas, arbol y grafo
 #ifndef ESTRUCTURAS_H
 #define ESTRUCTURAS_H
 
 #include "utilidades.h"
 
-// ---------- Cola y pila (guardan punteros) ----------
+// cola y pila (guardan punteros)
 typedef struct Nodo { void *dato; struct Nodo *sig; } Nodo;
 typedef struct { Nodo *frente, *fin; } Cola;
 typedef struct { Nodo *tope; } Pila;
@@ -44,7 +44,23 @@ static void *PilaSacar(Pila *p) {
 static void VaciarCola(Cola *c) { while (c->frente) ColaSacar(c); }
 static void VaciarPila(Pila *p) { while (p->tope) PilaSacar(p); }
 
-// ---------- Listas dinamicas ----------
+// inventario: lista enlazada de objetos recogidos
+typedef struct Objeto { char nombre[32]; const char *texto; int id; struct Objeto *sig; } Objeto;
+typedef struct { Objeto *ini, *fin; int n; } Inventario;
+
+static void InvAgregar(Inventario *l, const char *nombre, const char *texto, int id) {
+    Objeto *o = calloc(1, sizeof *o);
+    snprintf(o->nombre, sizeof o->nombre, "%s", nombre);
+    o->texto = texto; o->id = id;
+    if (l->fin) l->fin->sig = o; else l->ini = o;
+    l->fin = o; l->n++;
+}
+static void InvVaciar(Inventario *l) {
+    while (l->ini) { Objeto *o = l->ini; l->ini = o->sig; free(o); }
+    *l = (Inventario){ 0 };
+}
+
+// listas dinamicas
 typedef struct { Vector3 *v; int n, cap; } ListaV3;
 
 static void ListaAgregar(ListaV3 *l, Vector3 p) {
@@ -53,7 +69,7 @@ static void ListaAgregar(ListaV3 *l, Vector3 p) {
 }
 static void ListaLiberar(ListaV3 *l) { free(l->v); *l = (ListaV3){ 0 }; }
 
-// Pista de keyframes: valor que cambia con el tiempo
+// pista de keyframes: valor que cambia con el tiempo
 typedef struct { float t, v; } Key;
 typedef struct { Key *k; int n, cap; } Pista;
 enum { PISTA_LINEAL, PISTA_SUAVE, PISTA_ESCALON };
@@ -75,7 +91,7 @@ static float PistaValor(const Pista *p, float t, int modo) {
 }
 static void PistaLiberar(Pista *p) { free(p->k); *p = (Pista){ 0 }; }
 
-// ---------- Arbol de dialogos (primer hijo / siguiente hermano) ----------
+// arbol de dialogos (primer hijo / siguiente hermano)
 typedef struct NodoDlg {
     const char *quien, *texto;
     float t0, t1;
@@ -99,17 +115,17 @@ static void DlgLiberar(NodoDlg *n) {
     DlgLiberar(n->hijo); DlgLiberar(n->sig); free(n);
 }
 
-// ---------- Grafo de puntos con aristas ----------
+// grafo de puntos con aristas
 #define GRAFO_MAX 16
 typedef struct { Vector2 punto[GRAFO_MAX]; bool ady[GRAFO_MAX][GRAFO_MAX]; int n; } Grafo;
 
 static void GrafoPunto(Grafo *g, float x, float z) { g->punto[g->n++] = (Vector2){ x, z }; }
 static void GrafoUnir(Grafo *g, int a, int b) { g->ady[a][b] = g->ady[b][a] = true; }
 
-// Ruta: camino del grafo convertido en una linea con distancias
+// ruta: camino del grafo convertido en una linea con distancias
 typedef struct { int id[GRAFO_MAX]; Vector2 p[GRAFO_MAX]; float acum[GRAFO_MAX]; int n; float largo; } Ruta;
 
-// Camino con menos saltos entre dos puntos (BFS)
+// camino con menos saltos entre dos puntos (BFS)
 static Ruta RutaBuscar(const Grafo *g, int ini, int fin) {
     int prev[GRAFO_MAX], cola[GRAFO_MAX], h = 0, t = 0;
     for (int i = 0; i < g->n; i++) prev[i] = -2;
@@ -131,13 +147,13 @@ static Ruta RutaBuscar(const Grafo *g, int ini, int fin) {
     return r;
 }
 
-// Distancia recorrida hasta llegar a un punto del grafo
+// distancia recorrida hasta llegar a un punto del grafo
 static float RutaDistNodo(const Ruta *r, int id) {
     for (int i = 0; i < r->n; i++) if (r->id[i] == id) return r->acum[i];
     return 0;
 }
 
-// Posicion a distancia s. Con s < 0 sigue hacia atras del primer tramo
+// posicion a distancia s, Con s < 0 sigue hacia atras del primer tramo
 static Vector3 RutaPos(const Ruta *r, float s) {
     if (s <= 0) {
         Vector2 d = Vector2Normalize(Vector2Subtract(r->p[1], r->p[0]));
@@ -152,7 +168,7 @@ static Vector3 RutaPos(const Ruta *r, float s) {
     return (Vector3){ r->p[r->n - 1].x, 0, r->p[r->n - 1].y };
 }
 
-// Direccion de avance (grados) en la distancia s
+// direccion de avance (grados) en la distancia s
 static float RutaRumbo(const Ruta *r, float s) {
     s = Clamp(s, 0.4f, r->largo - 0.4f);
     Vector3 a = RutaPos(r, s - 0.4f), b = RutaPos(r, s + 0.4f);

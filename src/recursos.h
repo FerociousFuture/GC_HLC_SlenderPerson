@@ -1,4 +1,4 @@
-// recursos.h - Modelos y texturas que se cargan una sola vez
+// modelos y texturas
 #ifndef RECURSOS_H
 #define RECURSOS_H
 
@@ -15,15 +15,15 @@ static Model *todos[] = { &cono, &tronco, &cubo, &suelo, &rostro, &esfera };
 static void RecursosCargar(void) {
     LucesCargar();
 
-    texBlanca = TexRuido(WHITE, 0, 4);
-    texCorteza = TexRuido((Color){ 110, 75, 50, 255 }, 22, 64);
-    texHojas = TexRuido((Color){ 40, 120, 75, 255 }, 20, 64);
-    texPasto = TexRuido((Color){ 60, 85, 55, 255 }, 16, 64);
-    texRopa = TexRuido((Color){ 170, 75, 30, 255 }, 18, 64);
-    texPantalon = TexRuido((Color){ 45, 60, 95, 255 }, 14, 64);
-    texPiel = TexRuido((Color){ 225, 180, 150, 255 }, 10, 64);
-    texPelo = TexRuido((Color){ 45, 38, 38, 255 }, 10, 32);
-    texRostro = TexRuido((Color){ 230, 190, 160, 255 }, 10, 64);
+    texBlanca = TexCargar("blanca", WHITE);
+    texCorteza = TexCargar("corteza", (Color){ 110, 75, 50, 255 });
+    texHojas = TexCargar("hojas", (Color){ 40, 120, 75, 255 });
+    texPasto = TexCargar("pasto", (Color){ 60, 85, 55, 255 });
+    texRopa = TexCargar("ropa", (Color){ 170, 75, 30, 255 });
+    texPantalon = TexCargar("pantalon", (Color){ 45, 60, 95, 255 });
+    texPiel = TexCargar("piel", (Color){ 225, 180, 150, 255 });
+    texPelo = TexCargar("pelo", (Color){ 45, 38, 38, 255 });
+    texRostro = TexCargar("rostro", (Color){ 230, 190, 160, 255 });
 
     cono = LoadModelFromMesh(GenMeshCone(1.4f, 1.8f, 7));
     tronco = LoadModelFromMesh(GenMeshCylinder(0.25f, 2.0f, 6));
@@ -42,11 +42,13 @@ static void RecursosCargar(void) {
 }
 
 static void RecursosLiberar(void) {
+    Texture2D *tex[] = { &texBlanca, &texCorteza, &texHojas, &texPasto, &texRopa, &texPantalon, &texPiel, &texPelo, &texRostro };
+    for (int i = 0; i < TAM(tex); i++) UnloadTexture(*tex[i]);
     for (int i = 0; i < TAM(todos); i++) UnloadModel(*todos[i]);
     UnloadShader(luz);
 }
 
-// Dibuja un modelo con una textura
+// dibuja un modelo con una textura
 static void Parte(Model *m, Texture2D tex, Vector3 p, Vector3 escala, Color c) {
     m->materials[0].maps[MATERIAL_MAP_DIFFUSE].texture = tex;
     DrawModelEx(*m, p, (Vector3){ 0, 1, 0 }, 0, escala, c);
